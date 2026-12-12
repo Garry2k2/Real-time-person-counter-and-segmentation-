@@ -1,0 +1,48 @@
+# Conclave Vision: Python packages, pinned to the versions tested together on
+# Windows 11 + Python 3.11 + NVIDIA RTX 2000 Ada (driver 596.71, CUDA 13.2 capable).
+#
+# EASIEST (Windows): open a terminal in an activated Python 3.11 environment and run
+#     install.bat
+# It runs every step below, then checks the GPU and downloads the AI models.
+#
+# BY HAND (any OS):
+#     python -m pip install --upgrade pip
+#     pip install -r requirements.txt
+#     pip uninstall -y onnxruntime onnxruntime-gpu
+#     pip install --no-deps onnxruntime-gpu==1.23.2
+#     python check_install.py --download
+# Why the two extra onnxruntime lines: insightface depends on the CPU-only
+# "onnxruntime" package, which overwrites the GPU build, and face analysis would
+# then silently run on the CPU. pip cannot express "use the GPU build instead"
+# in this file, so it has to be fixed after the install.
+#
+# No NVIDIA GPU? Replace the two torch lines with "torch==2.6.0" and
+# "torchvision==0.21.0", skip the onnxruntime lines, and set device: cpu /
+# gpu_id: -1 in config.yaml (or run with --device cpu).
+
+# PyTorch with CUDA 12.4 comes from PyTorch's own package index.
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+# --- Deep learning: PyTorch + CUDA 12.4 (needs an NVIDIA driver that supports CUDA 12.4 or newer) ---
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+
+# --- Person segmentation + tracking (YOLO11-seg + ByteTrack) ---
+ultralytics==8.4.234
+lap==0.5.14                 # used by ByteTrack; listed so Ultralytics does not try to pip-install it on first run
+
+# --- Video, drawing, config ---
+opencv-python==4.11.0.86
+numpy==1.26.4               # stay on 1.x: tested combination with onnx / insightface
+pillow==13.0.0              # TrueType fonts for the counter panel and badges (renderer.py)
+PyYAML==6.0.4               # reads config.yaml
+
+# --- Gender (and age) estimation from faces: InsightFace on ONNX Runtime ---
+# Optional: set attributes.enabled: false in config.yaml (or --no-attributes /
+# --no-gender) to run without it.
+insightface==2.1
+onnxruntime-gpu==1.23.2     # 1.23.x = CUDA 12 build, matches PyTorch cu124. 1.24+ needs CUDA 13 and fails to load
+onnx==1.22.0                # newer onnx needs protobuf 6+
+protobuf==4.25.9
+scipy==1.17.1
+scikit-image==0.26.0

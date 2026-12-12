@@ -1,0 +1,58 @@
+# Conclave Vision configuration. Anything left out uses the default in
+# conclave_vision/config.py, where every option is explained.
+
+camera:
+  source: 0                 # 1 = external USB camera on most laptops (0 = built-in webcam).
+                            # Not sure? Run: python main.py --list-cameras
+                            # Also accepts an RTSP URL of a CCTV camera, or a video file path.
+  width: 1280               # 1920 x 1080 also works with most USB cameras
+  height: 720
+  fps: 30
+  fourcc: MJPG              # needed for full resolution at 30 FPS on most USB cameras
+  flip_horizontal: false
+
+detector:
+  weights: yolo11s-seg.pt   # n = fastest, s = balanced, m = most accurate (downloads automatically)
+  device: "0"               # "0" = GPU, "cpu" = CPU
+  half: true
+  imgsz: 640
+  conf: 0.40
+  iou: 0.50
+  tracker: bytetrack.yaml
+
+ids:
+  strategy: reuse_lowest    # reuse_lowest (recommended) | compact
+  release_after_seconds: 1.5
+
+attributes:
+  enabled: true             # gender (blue/pink) + age
+  estimate_age: true
+  model_name: buffalo_l
+  gpu_id: 0                 # -1 = CPU
+  every_n_frames: 3
+  min_face_size: 36
+  min_face_score: 0.6
+  history: 20
+  min_votes: 3
+  decision_margin: 0.35
+
+line:                       # optional door line for entered / exited totals
+  enabled: false
+  start: [0.0, 0.55]        # normalised (x, y): 0..1 of the frame width / height
+  end: [1.0, 0.55]
+  invert: false             # set true if IN and OUT come out swapped
+  anchor: bottom            # bottom (feet, angled camera) | center (top-down camera)
+  deadband_px: 12
+
+display:
+  window_name: Conclave Live
+  title: BUSINESS CONCLAVE
+  fullscreen: false
+  mask_alpha: 0.45
+  label_anchor: top         # top (badge on head) | center (top-down camera)
+  show_age: true
+  show_fps: true
+  show_breakdown: true
+  color_male: [235, 140, 30]      # BGR: blue
+  color_female: [180, 105, 255]   # BGR: pink
+  color_unknown: [170, 170, 170]  # BGR: grey
